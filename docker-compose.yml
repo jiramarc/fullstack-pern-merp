@@ -1,0 +1,202 @@
+name: merp
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  networks:
+    - merp-net
+
+x-db-defaults: &db-defaults
+  image: postgres:17-alpine
+  restart: unless-stopped
+  networks:
+    - merp-net
+  environment:
+    POSTGRES_USER: merp
+    POSTGRES_PASSWORD: merp
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U merp"]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+
+services:
+  # ── Databases ────────────────────────────────────────────────
+  db-iam:
+    <<: *db-defaults
+    environment:
+      POSTGRES_USER: merp
+      POSTGRES_PASSWORD: merp
+      POSTGRES_DB: merp_iam
+    volumes:
+      - db-iam-data:/var/lib/postgresql/data
+
+  db-inventory:
+    <<: *db-defaults
+    environment:
+      POSTGRES_USER: merp
+      POSTGRES_PASSWORD: merp
+      POSTGRES_DB: merp_inventory
+    volumes:
+      - db-inventory-data:/var/lib/postgresql/data
+
+  db-procurement:
+    <<: *db-defaults
+    environment:
+      POSTGRES_USER: merp
+      POSTGRES_PASSWORD: merp
+      POSTGRES_DB: merp_procurement
+    volumes:
+      - db-procurement-data:/var/lib/postgresql/data
+
+  db-sales:
+    <<: *db-defaults
+    environment:
+      POSTGRES_USER: merp
+      POSTGRES_PASSWORD: merp
+      POSTGRES_DB: merp_sales
+    volumes:
+      - db-sales-data:/var/lib/postgresql/data
+
+  db-finance:
+    <<: *db-defaults
+    environment:
+      POSTGRES_USER: merp
+      POSTGRES_PASSWORD: merp
+      POSTGRES_DB: merp_finance
+    volumes:
+      - db-finance-data:/var/lib/postgresql/data
+
+  db-notification:
+    <<: *db-defaults
+    environment:
+      POSTGRES_USER: merp
+      POSTGRES_PASSWORD: merp
+      POSTGRES_DB: merp_notification
+    volumes:
+      - db-notification-data:/var/lib/postgresql/data
+
+  # ── Redis ────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks:
+      - merp-net
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Services ─────────────────────────────────────────────────
+  svc-iam:
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: app/server/iam/Dockerfile
+    env_file: app/server/iam/.env
+    depends_on:
+      db-iam:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  svc-inventory:
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: app/server/inventory/Dockerfile
+    env_file: app/server/inventory/.env
+    depends_on:
+      db-inventory:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  svc-procurement:
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: app/server/procurement/Dockerfile
+    env_file: app/server/procurement/.env
+    depends_on:
+      db-procurement:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  svc-sales:
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: app/server/sales/Dockerfile
+    env_file: app/server/sales/.env
+    depends_on:
+      db-sales:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  svc-finance:
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: app/server/finance/Dockerfile
+    env_file: app/server/finance/.env
+    depends_on:
+      db-finance:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  svc-notification:
+    <<: *service-defaults
+    build:
+      context: .
+      dockerfile: app/server/notification/Dockerfile
+    env_file: app/server/notification/.env
+    depends_on:
+      db-notification:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ── Frontend ─────────────────────────────────────────────────
+  # web:
+  #   <<: *service-defaults
+  #   build:
+  #     context: app/web
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "5173:5173"
+
+  # ── Nginx ────────────────────────────────────────────────────
+  nginx:
+    <<: *service-defaults
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - svc-iam
+      - svc-inventory
+      - svc-procurement
+      - svc-sales
+      - svc-finance
+      - svc-notification
+
+# ── Networks & Volumes ──────────────────────────────────────────
+networks:
+  merp-net:
+    driver: bridge
+
+volumes:
+  db-iam-data:
+  db-inventory-data:
+  db-procurement-data:
+  db-sales-data:
+  db-finance-data:
+  db-notification-data:
+  redis-data:

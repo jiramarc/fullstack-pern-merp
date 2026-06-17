@@ -1,0 +1,41 @@
+services:
+  svc-iam:
+    command: bun --hot src/index.ts
+    volumes:
+      - ./app/server/iam/src:/app/app/server/iam/src:ro
+      - ./app/server/shared/src:/app/app/server/shared/src:ro
+
+  svc-inventory:
+    command: bun --hot src/index.ts
+    volumes:
+      - ./app/server/inventory/src:/app/app/server/inventory/src:ro
+      - ./app/server/shared/src:/app/app/server/shared/src:ro
+
+  svc-procurement:
+    command: bun --hot src/index.ts
+    volumes:
+      - ./app/server/procurement/src:/app/app/server/procurement/src:ro
+      - ./app/server/shared/src:/app/app/server/shared/src:ro
+
+  svc-sales:
+    command: bun --hot src/index.ts
+    volumes:
+      - ./app/server/sales/src:/app/app/server/sales/src:ro
+      - ./app/server/shared/src:/app/app/server/shared/src:ro
+
+  svc-finance:
+    command: bun --hot src/index.ts
+    volumes:
+      - ./app/server/finance/src:/app/app/server/finance/src:ro
+      - ./app/server/shared/src:/app/app/server/shared/src:ro
+
+  svc-notification:
+    command: bun --hot src/index.ts
+    volumes:
+      - ./app/server/notification/src:/app/app/server/notification/src:ro
+      - ./app/server/shared/src:/app/app/server/shared/src:ro
+
+  # web:
+  #   command: bun run dev --host
+  #   volumes:
+  #     - ./app/web/src:/app/src:ro
