@@ -1,0 +1,14 @@
+{
+  "name": "@merp/sales",
+  "version": "0.1.0",
+  "private": "true",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot src/index.ts",
+    "start": "bun  src/index.ts",
+    "migrate": "bun src/db/migrate.ts"
+  },
+  "dependencies": {
+    "@merp/shared": "workspace:*"
+  }
+}

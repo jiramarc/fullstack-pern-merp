@@ -1,0 +1,22 @@
+{
+  "name": "merp",
+  "private": "true",
+  "workspaces": [
+    "app/server/shared",
+    "app/server/iam",
+    "app/server/inventory",
+    "app/server/procurement",
+    "app/server/sales",
+    "app/server/finance",
+    "app/server/notification",
+    "app/web"
+  ],
+  "scripts": {
+    "dev": "docker compose up --build",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.0"
+  }
+}
